@@ -1,0 +1,8 @@
+target/
+**/target/
+.idea/
+.vscode/
+*.iml
+.env
+*.log
+application-local.properties

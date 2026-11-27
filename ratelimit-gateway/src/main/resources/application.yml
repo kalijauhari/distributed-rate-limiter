@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ratelimit-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 200ms
+  cloud:
+    gateway:
+      routes:
+        - id: upstream-service
+          uri: ${UPSTREAM_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/**
+          filters:
+            - name: DistributedRateLimit
+              args:
+                dualLayer: true
+                appendHeaders: true
+
+rl:
+  admin:
+    api-key: ${RL_ADMIN_API_KEY:admin-secret-token}
+  config:
+    resync-interval-seconds: 30
+  default-rule:
+    capacity: 100
+    refill-rate: 100
+    window-size-seconds: 1
+    algorithm: TOKEN_BUCKET
+    fallback-strategy: LOCAL_IN_MEMORY
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:9091}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    export:
+      prometheus:
+        enabled: true
